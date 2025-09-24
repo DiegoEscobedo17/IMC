@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Historial · Fit Tracker{% endblock %}
+{% block content %}
+  <div class="card mb-3">
+    <div class="card-body">
+      <h5 class="card-title">Filtros</h5>
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-12 col-md-3">
+          {{ filter_form.profile.label_tag }}
+          {{ filter_form.profile }}
+        </div>
+        <div class="col-12 col-md-3">
+          {{ filter_form.preset.label_tag }}
+          {{ filter_form.preset }}
+        </div>
+        <div class="col-6 col-md-2">
+          {{ filter_form.start.label_tag }}
+          {{ filter_form.start }}
+        </div>
+        <div class="col-6 col-md-2">
+          {{ filter_form.end.label_tag }}
+          {{ filter_form.end }}
+        </div>
+        <div class="col-12 col-md-2">
+          <button type="submit" class="btn btn-primary w-100">Aplicar</button>
+        </div>
+      </form>
+      <div class="small text-muted mt-2">Rango: {{ start }} a {{ end }} — Perfil: {{ profile.name }}</div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-md-3">
+      <div class="card text-bg-light">
+        <div class="card-body">
+          <div class="fw-semibold">Consumidas</div>
+          <div class="fs-4">{{ total_cal }} kcal</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-3">
+      <div class="card text-bg-light">
+        <div class="card-body">
+          <div class="fw-semibold">Activas</div>
+          <div class="fs-4">{{ total_act }} kcal</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-3">
+      <div class="card text-bg-light">
+        <div class="card-body">
+          <div class="fw-semibold">Netas</div>
+          <div class="fs-4">{{ total_net }} kcal</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-3">
+      <div class="card text-bg-light">
+        <div class="card-body">
+          <div class="fw-semibold">Pronóstico</div>
+          <div class="fs-6">{{ predicted_text }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-7">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Ingestas</h5>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Consumidas</th>
+                  <th>Activas</th>
+                  <th>Netas</th>
+                  <th>Dif vs TDEE ({{ tdee }})</th>
+                </tr>
+              </thead>
+              <tbody>
+              {% for row in intake_rows %}
+                <tr>
+                  <td>{{ row.intake.date }}</td>
+                  <td>{{ row.intake.calories }}</td>
+                  <td>{{ row.intake.active_calories }}</td>
+                  <td>{{ row.intake.net_calories }}</td>
+                  <td>{{ row.diff }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5">Sin registros.</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Ejercicios</h5>
+          <div class="d-flex justify-content-between mb-2 small text-muted">
+            <span>Total quemado</span>
+            <span>{{ total_ex_kcal }} kcal</span>
+          </div>
+          <ul class="list-group">
+            {% for ex in exercises %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>{{ ex.date }} · {{ ex.get_kind_display }} · {{ ex.minutes }} min</span>
+                <span class="badge text-bg-secondary">{{ ex.calories_burned }} kcal</span>
+              </li>
+            {% empty %}
+              <li class="list-group-item">Sin ejercicios en el rango.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · Fit Tracker{% endblock %}
+{% block content %}
+  <div class="row g-3">
+    <div class="col-12 col-lg-6">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h6 class="card-title">Seleccionar perfil</h6>
+          <form method="post" class="row g-2">
+            {% csrf_token %}
+            <div class="col-8 col-md-9">{{ profile_select_form.profile }}</div>
+            <div class="col-4 col-md-3"><button type="submit" name="select_profile" class="btn btn-outline-secondary w-100">Usar</button></div>
+          </form>
+          <div class="mt-2"><a class="btn btn-link p-0" href="{% url 'tracker:profile_new' %}">Crear nuevo perfil</a></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Resumen</h5>
+          <p class="card-text mb-1"><strong>Perfil:</strong> {{ profile.name }} ({{ profile.age_years }} años, {{ profile.get_sex_display }})</p>
+          <p class="card-text mb-1"><strong>Altura:</strong> {{ profile.height_cm }} cm · <strong>Peso:</strong> {{ profile.weight_kg }} kg</p>
+          <p class="card-text mb-1"><strong>IMC:</strong> {{ bmi }} ({{ bmi_category }})</p>
+          <p class="card-text"><strong>BMR:</strong> {{ bmr }} kcal · <strong>TDEE:</strong> {{ tdee }} kcal
+            <span class="small text-muted">(BMR × {{ profile.activity_multiplier|floatformat:3 }})</span>
+          </p>
+          <a class="btn btn-outline-primary btn-sm" href="{% url 'tracker:profile_edit' profile.pk %}">Editar perfil</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title">Hoy</h5>
+          {% if today_entry %}
+            <p class="mb-1">Consumidas: <strong>{{ today_entry.calories }}</strong> kcal · Activas: <strong>{{ today_entry.active_calories }}</strong> kcal</p>
+            <p class="mb-1">Netas: <strong>{{ net_today }}</strong> kcal
+              <span class="badge {% if status == 'Déficit' %}text-bg-warning{% elif status == 'Exceso' %}text-bg-danger{% else %}text-bg-success{% endif %}">{{ status }}</span>
+              (dif: {{ diff }} kcal vs TDEE)
+            </p>
+            <div class="small text-muted">Detalles: netas = consumidas − activas = {{ today_entry.calories }} − {{ today_entry.active_calories }} = {{ net_today }}; dif = netas − TDEE = {{ net_today }} − {{ tdee }} = {{ diff }}</div>
+            <p class="text-muted mb-0">Pronóstico: {{ today_entry.predicted_weight_change_text }}</p>
+          {% else %}
+            <p class="mb-0">Aún no registraste calorías hoy.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-md-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <h6 class="card-title">Ingresar calorías consumidas</h6>
+              <form method="post" class="row g-2">
+                {% csrf_token %}
+                <div class="col-12">{{ intake_form.date }}</div>
+                <div class="col-12">{{ intake_form.calories }}</div>
+                <div class="col-12"><button type="submit" name="submit_intake" class="btn btn-primary w-100">Guardar ingesta</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <h6 class="card-title">Ingresar calorías activas</h6>
+              <form method="post" class="row g-2">
+                {% csrf_token %}
+                <div class="col-12">{{ active_form.date }}</div>
+                <div class="col-12">{{ active_form.active_calories }}</div>
+                <div class="col-12"><button type="submit" name="submit_active" class="btn btn-outline-primary w-100">Guardar activas</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-title">Registrar ejercicio</h6>
+          <form method="post" class="row g-2 mb-3">
+            {% csrf_token %}
+            <div class="col-4">{{ exercise_form.date }}</div>
+            <div class="col-4">{{ exercise_form.kind }}</div>
+            <div class="col-4">{{ exercise_form.minutes }}</div>
+            <div class="col-12">{{ exercise_form.description }}</div>
+            <div class="col-12"><button type="submit" name="submit_exercise" class="btn btn-success w-100">Agregar ejercicio</button></div>
+          </form>
+          <h6>Ejercicios de hoy</h6>
+          <ul class="list-group">
+            {% for ex in todays_exercises %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <div>{{ ex.get_kind_display }} · {{ ex.minutes }} min{% if ex.description %} — {{ ex.description }}{% endif %}</div>
+                  <div class="small text-muted">{{ ex.calories_burned }} kcal</div>
+                </div>
+                <div class="btn-group">
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'tracker:exercise_edit' ex.pk %}">Editar</a>
+                  <a class="btn btn-sm btn-outline-danger" href="{% url 'tracker:exercise_delete' ex.pk %}">Eliminar</a>
+                </div>
+              </li>
+            {% empty %}
+              <li class="list-group-item">Sin ejercicios registrados.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Últimas ingestas</h5>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Consumidas</th>
+                  <th>Activas</th>
+                  <th>Netas</th>
+                  <th>Estado</th>
+                  <th>Diferencia</th>
+                </tr>
+              </thead>
+              <tbody>
+              {% for intake in recent_intakes %}
+                <tr>
+                  <td>{{ intake.date }}</td>
+                  <td>{{ intake.calories }}</td>
+                  <td>{{ intake.active_calories }}</td>
+                  <td>{{ intake.net_calories }}</td>
+                  <td><span class="badge {% if intake.status == 'Déficit' %}text-bg-warning{% elif intake.status == 'Exceso' %}text-bg-danger{% else %}text-bg-success{% endif %}">{{ intake.status }}</span></td>
+                  <td>{{ intake.diff_vs_tdee }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6">Sin registros aún.</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

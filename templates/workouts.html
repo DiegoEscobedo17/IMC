@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Ejercicios · Fit Tracker{% endblock %}
+{% block content %}
+  <div class="card mb-3">
+    <div class="card-body">
+      <h5 class="card-title">Buscar ejercicios</h5>
+      <form method="get" class="row g-2">
+        <div class="col-12 col-md-3">{{ form.goal.label_tag }} {{ form.goal }}</div>
+        <div class="col-6 col-md-2">{{ form.body_part.label_tag }} {{ form.body_part }}</div>
+        <div class="col-6 col-md-2">{{ form.target.label_tag }} {{ form.target }}</div>
+        <div class="col-6 col-md-2">{{ form.equipment.label_tag }} {{ form.equipment }}</div>
+        <div class="col-6 col-md-1">{{ form.limit.label_tag }} {{ form.limit }}</div>
+        <div class="col-12 col-md-2">{{ form.search.label_tag }} {{ form.search }}</div>
+        <div class="col-12"><button type="submit" class="btn btn-primary">Buscar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    {% for ex in exercises %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100">
+          {% if ex.gifUrl %}
+            <img src="{{ ex.gifUrl }}" class="card-img-top" alt="{{ ex.name }}">
+          {% endif %}
+          <div class="card-body">
+            <h6 class="card-title">{{ ex.name|capfirst }}</h6>
+            <div class="small text-muted mb-2">{{ ex.bodyPart }} · {{ ex.target }} · {{ ex.equipment }}</div>
+            <a class="btn btn-sm btn-outline-primary" href="#" onclick="alert('Añade este ejercicio manualmente en la sección de Ejercicios del día'); return false;">Añadir al día</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="alert alert-warning">No se encontraron ejercicios. Intenta ajustar los filtros.</div></div>
+    {% endfor %}
+  </div>
+{% endblock %}

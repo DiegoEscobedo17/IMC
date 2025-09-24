@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Plan · Fit Tracker{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Plan: {{ plan.goal|capfirst }} ({{ plan.level }}) — {{ plan.profile.name }}</h4>
+    {% if not plan.is_active %}<span class="badge text-bg-secondary">Inactivo</span>{% else %}<span class="badge text-bg-success">Activo</span>{% endif %}
+  </div>
+
+  <div class="list-group">
+    {% for d in days %}
+      <div class="list-group-item">
+        <div class="d-flex w-100 justify-content-between align-items-center mb-2">
+          <h6 class="mb-0">Día {{ d.day }}</h6>
+          <a class="btn btn-sm {% if d.completed %}btn-success{% else %}btn-outline-secondary{% endif %}" href="{% url 'tracker:plan_toggle_day' plan.pk d.day %}">{% if d.completed %}Completado{% else %}Marcar como hecho{% endif %}</a>
+        </div>
+        {% if d.note %}<div class="small text-muted mb-2">{{ d.note }}</div>{% endif %}
+        <div class="row g-3">
+          {% for it in d.items %}
+            <div class="col-6 col-md-4 col-lg-3">
+              <div class="card h-100">
+                {% if it.gifUrl %}
+                  <img src="{% url 'tracker:proxy_gif' %}?url={{ it.gifUrl|urlencode }}" alt="{{ it.name }}" loading="lazy" decoding="async" style="width:100%;height:120px;object-fit:cover;">
+                {% else %}
+                  <div class="bg-light" style="width:100%;height:120px;display:flex;align-items:center;justify-content:center;">Sin GIF</div>
+                {% endif %}
+                <div class="card-body p-2 d-flex flex-column justify-content-between">
+                  <div class="fw-semibold" style="min-height:2.5em;">{{ it.name }}</div>
+                  <div>
+                    <span class="badge text-bg-secondary">{{ it.series }}x {% if it.reps %}{{ it.reps }} rep{% if it.reps != 1 %}s{% endif %}{% elif it.seconds %}{{ it.seconds }} seg{% endif %}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}
